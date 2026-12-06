@@ -9,10 +9,14 @@ public class ChatCommands(Plugin plugin, ICommandManager commandManager, Scenari
     
     private const string ArrpCommand = "/arrp";
     private const string ReloadArgument = "reload";
+    private const string TalkCommand = "/arrptalk";
 
     public void Initialize() {
         commandManager.AddHandler(ArrpCommand, new CommandInfo(HandleArrpCommand) {
             ShowInHelp = true, HelpMessage = $"Opens the configuration window\n{ArrpCommand} {ReloadArgument} → Reloads the scenarios in the current area\n{ArrpCommand} talk → Talk with nearby scenario actors"
+        });
+        commandManager.AddHandler(TalkCommand, new CommandInfo((_, _) => dialogueWindow.IsOpen = true) {
+            ShowInHelp = true, HelpMessage = "Talk with nearby scenario actors"
         });
     }
 
@@ -27,6 +31,7 @@ public class ChatCommands(Plugin plugin, ICommandManager commandManager, Scenari
     }
 
     public void Dispose() {
+        commandManager.RemoveHandler(TalkCommand);
         commandManager.RemoveHandler(ArrpCommand);
         GC.SuppressFinalize(this);
     }

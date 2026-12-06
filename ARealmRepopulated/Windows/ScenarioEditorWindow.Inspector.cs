@@ -181,7 +181,13 @@ public partial class ScenarioEditorWindow {
     }
 
     private static void DrawActorDialogueTab(ScenarioNpcData npc) {
-        ImGui.TextWrapped("Players within 4 yalms can talk to this actor using /arrp talk while the actor is stationary.");
+        ImGui.TextWrapped("When this actor is stationary and within 4 yalms, a Talk prompt appears. A greeting alone is enough; questions are optional.");
+        ImGui.TextUnformatted("Opening dialogue / statement");
+        var greeting = npc.DialogueGreeting ?? "";
+        if (ImGui.InputTextMultiline("##dialogueGreeting", ref greeting, size: new Vector2(0, 100)))
+            npc.DialogueGreeting = string.IsNullOrWhiteSpace(greeting) ? null : greeting;
+        ImGui.Separator();
+        ImGui.TextUnformatted("Optional questions");
         if (ImGui.Button("Add dialogue option")) {
             (npc.Dialogue ??= []).Add(new ScenarioNpcDialogue());
         }

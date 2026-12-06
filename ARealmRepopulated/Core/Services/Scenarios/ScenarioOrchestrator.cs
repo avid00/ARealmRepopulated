@@ -346,8 +346,10 @@ public unsafe class ScenarioOrchestrator(
             foreach (var npc in scenario.Npcs) {
                 if (npc.Id < 0 || npc.Id >= orchestration.Data.Npcs.Count)
                     continue;
-                var dialogue = orchestration.Data.Npcs[npc.Id].Dialogue;
-                if (dialogue == null || dialogue.Count == 0 || npc.Actor.IsReleased)
+                var definition = orchestration.Data.Npcs[npc.Id];
+                var dialogue = definition.Dialogue;
+                var greeting = definition.DialogueGreeting?.Trim() ?? "";
+                if ((string.IsNullOrWhiteSpace(greeting) && (dialogue == null || dialogue.Count == 0)) || npc.Actor.IsReleased)
                     continue;
                 if (!npc.Actor.IsDrawn() || npc.Actor.GetAlpha() < 0.99f)
                     continue;
@@ -356,12 +358,14 @@ public unsafe class ScenarioOrchestrator(
                 var distance = npc.Actor.GetDistanceTo(playerPosition);
                 if (!float.IsFinite(distance) || distance > 4f)
                     continue;
-                var options = dialogue
+                var options = (dialogue ?? [])
                     .Where(d => d != null && !string.IsNullOrWhiteSpace(d.Question) && !string.IsNullOrWhiteSpace(d.Answer))
                     .Select(d => new DialogueOption(d.Question, d.Answer))
                     .ToArray();
-                if (options.Length > 0)
-                    result.Add(new NearbyDialogueNpc(scenario.ScenarioInstance, npc.Id, npc.Name, distance, options));
+                if (options.Length > 0 || greeting.Length > 0) {
+                    var anchor = npc.Actor.GetNamePlatePosition();
+                    result.Add(new NearbyDialogueNpc(scenario.ScenarioInstance, npc.Id, npc.Name, distance, options, greeting, new System.Numerics.Vector3(anchor.X, anchor.Y, anchor.Z)));
+                }
             }
         }
         return result.OrderBy(n => n.Distance).ToArray();
@@ -413,7 +417,7 @@ public unsafe class ScenarioOrchestrator(
 }
 
 public sealed record DialogueOption(string Question, string Answer);
-public sealed record NearbyDialogueNpc(Guid ScenarioInstance, int ActorId, string Name, float Distance, IReadOnlyList<DialogueOption> Options);
+public sealed record NearbyDialogueNpc(Guid ScenarioInstance, int ActorId, string Name, float Distance, IReadOnlyList<DialogueOption> Options, string Greeting, System.Numerics.Vector3 Anchor);
 
 public class Orchestration {
     public required string FilePath { get; set; }

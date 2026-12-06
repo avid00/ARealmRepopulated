@@ -87,6 +87,9 @@ public class ScenarioNpcData : ICharacterDefinition {
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<ScenarioNpcDialogue>? Dialogue { get; set; }
 
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DialogueGreeting { get; set; }
+
     public Dictionary<string, string> AdditionalData { get; set; } = new();
 }
 

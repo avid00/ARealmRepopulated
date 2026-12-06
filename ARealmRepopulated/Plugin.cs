@@ -82,8 +82,10 @@ public sealed class Plugin : IDalamudPlugin {
         OnboardingWindow = _services.GetRequiredService<OnboardingWindow>();
 
         var fileDialogManager = _services.GetRequiredService<FileDialogManager>();
+        var dialogueWindow = _services.GetRequiredService<DialogueWindow>();
 
         _drawAction = () => {
+            dialogueWindow.DrawPrompts();
             Windows.Draw();
             fileDialogManager.Draw();
         };
