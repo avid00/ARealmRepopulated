@@ -26,6 +26,24 @@ jobs:
           Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile latest.zip
         }
         Expand-Archive -Force latest.zip "$env:AppData\XIVLauncher\addon\Hooks\dev\"
+    - name: Set preview version
+      if: github.event_name == 'push' && github.ref == 'refs/heads/feature/npc-dialogue'
+      shell: pwsh
+      run: |
+        $path = 'ARealmRepopulated/ARealmRepopulated.csproj'
+        $source = Get-Content -Raw $path
+        $match = [regex]::Match($source, '<Version>(\d+\.\d+\.\d+)\.\d+</Version>')
+        if (-not $match.Success) { throw 'Could not find project version.' }
+        $base = $match.Groups[1].Value
+        $version = "$base.$env:GITHUB_RUN_NUMBER"
+        if ([int]$env:GITHUB_RUN_NUMBER -gt 65534) { throw 'Preview revision exceeds the assembly version range.' }
+        $source = $source.Replace($match.Value, "<Version>$version</Version>")
+        $source = $source.Replace('<Name>A Realm Repopulated</Name>', '<Name>A Realm Repopulated (Ishgard preview)</Name>')
+        $source = $source.Replace('<RepoUrl>https://github.com/NetStyx/ARealmRepopulated/</RepoUrl>', '<RepoUrl>https://github.com/avid00/ARealmRepopulated/tree/feature/npc-dialogue</RepoUrl>')
+        $source = $source.Replace('<AcceptsFeedback>true</AcceptsFeedback>', '<AcceptsFeedback>false</AcceptsFeedback>')
+        Set-Content -Path $path -Value $source -Encoding utf8
+        $log = "ARealmRepopulated/Data/Changelogs/$version.md"
+        Set-Content -Path $log -Value "Ishgard preview build $env:GITHUB_RUN_NUMBER (commit $env:GITHUB_SHA)." -Encoding utf8
     - name: Restore dependencies
       run: dotnet restore
     - name: Build Solution
@@ -59,3 +77,22 @@ jobs:
         name: dist
         path: |
           ARealmRepopulated\bin\x64\Release\ARealmRepopulated
+
+  publish-preview:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/feature/npc-dialogue' && github.repository == 'avid00/ARealmRepopulated'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: ishgard-preview-feed
+      cancel-in-progress: false
+    steps:
+    - uses: actions/checkout@v6
+    - uses: actions/download-artifact@v5
+      with:
+        name: dist
+        path: ${{ runner.temp }}/preview-dist
+    - name: Publish custom Dalamud feed
+      shell: bash
+      run: python3 .github/scripts/publish-preview.py
