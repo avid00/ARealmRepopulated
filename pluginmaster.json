@@ -1,0 +1,40 @@
+[
+  {
+    "Author": "NetStyx",
+    "Name": "A Realm Repopulated (Ishgard preview)",
+    "InternalName": "ARealmRepopulated",
+    "AssemblyVersion": "0.1.16.3",
+    "MinimumDalamudVersion": "15.0.4.2",
+    "Description": "This plugin aims to give players the ability to add more flavor npcs to the common areas of the game.",
+    "ApplicableVersion": "any",
+    "RepoUrl": "https://github.com/avid00/ARealmRepopulated/tree/feature/npc-dialogue",
+    "Tags": [
+      "npc",
+      "flavor",
+      "customizable"
+    ],
+    "CategoryTags": [
+      "utility",
+      "social"
+    ],
+    "DalamudApiLevel": 15,
+    "LoadRequiredState": 1,
+    "LoadSync": true,
+    "CanUnloadAsync": false,
+    "LoadPriority": 0,
+    "ImageUrls": [
+      "https://raw.githubusercontent.com/NetStyx/ARealmRepopulated/main/images/image1.png",
+      "https://raw.githubusercontent.com/NetStyx/ARealmRepopulated/main/images/image2.png",
+      "https://raw.githubusercontent.com/NetStyx/ARealmRepopulated/main/images/image3.png",
+      "https://raw.githubusercontent.com/NetStyx/ARealmRepopulated/main/images/image4.png"
+    ],
+    "IconUrl": "https://raw.githubusercontent.com/NetStyx/ARealmRepopulated/main/images/icon.png",
+    "Punchline": "The realm, now with more realm in it",
+    "AcceptsFeedback": false,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/5544de88f69ddbd2aaa3fb7ac5c8dcdd79146814/latest.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/5544de88f69ddbd2aaa3fb7ac5c8dcdd79146814/latest.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/5544de88f69ddbd2aaa3fb7ac5c8dcdd79146814/latest.zip",
+    "LastUpdate": 1796588547,
+    "IsTestingExclusive": false
+  }
+]
