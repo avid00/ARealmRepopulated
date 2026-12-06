@@ -2,8 +2,8 @@
   {
     "Author": "NetStyx",
     "Name": "A Realm Repopulated (Ishgard preview)",
-    "InternalName": "ARealmRepopulated",
-    "AssemblyVersion": "0.1.16.3",
+    "InternalName": "ARealmRepopulatedIshgardPreview",
+    "AssemblyVersion": "0.1.16.4",
     "MinimumDalamudVersion": "15.0.4.2",
     "Description": "This plugin aims to give players the ability to add more flavor npcs to the common areas of the game.",
     "ApplicableVersion": "any",
@@ -31,10 +31,10 @@
     "IconUrl": "https://raw.githubusercontent.com/NetStyx/ARealmRepopulated/main/images/icon.png",
     "Punchline": "The realm, now with more realm in it",
     "AcceptsFeedback": false,
-    "DownloadLinkInstall": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/5544de88f69ddbd2aaa3fb7ac5c8dcdd79146814/latest.zip",
-    "DownloadLinkUpdate": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/5544de88f69ddbd2aaa3fb7ac5c8dcdd79146814/latest.zip",
-    "DownloadLinkTesting": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/5544de88f69ddbd2aaa3fb7ac5c8dcdd79146814/latest.zip",
-    "LastUpdate": 1796588547,
+    "DownloadLinkInstall": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/8f9dedeb41786f7a851452ad5d4225226b3b62dc/latest.zip",
+    "DownloadLinkUpdate": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/8f9dedeb41786f7a851452ad5d4225226b3b62dc/latest.zip",
+    "DownloadLinkTesting": "https://raw.githubusercontent.com/avid00/ARealmRepopulated/8f9dedeb41786f7a851452ad5d4225226b3b62dc/latest.zip",
+    "LastUpdate": 1796589749,
     "IsTestingExclusive": false
   }
 ]
