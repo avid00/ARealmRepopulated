@@ -331,6 +331,42 @@ public unsafe class ScenarioOrchestrator(
         }
     }
 
+    // Copy managed dialogue data while actors are protected by the scenario lock.
+    // Never expose native pointers to the dialogue window.
+    public IReadOnlyList<NearbyDialogueNpc> GetNearbyDialogueNpcs() {
+        using var lockScope = _scenarioActionLock.EnterScope();
+        var result = new List<NearbyDialogueNpc>();
+        if (eventService.IsInCutscene || objectTable.LocalPlayer is not { } player || player.Address == IntPtr.Zero)
+            return result;
+
+        var playerPosition = ((BattleChara*)player.Address)->Position;
+        foreach (var orchestration in Orchestrations) {
+            if (orchestration.Scenario is not { IsEnding: false } scenario)
+                continue;
+            foreach (var npc in scenario.Npcs) {
+                if (npc.Id < 0 || npc.Id >= orchestration.Data.Npcs.Count)
+                    continue;
+                var dialogue = orchestration.Data.Npcs[npc.Id].Dialogue;
+                if (dialogue == null || dialogue.Count == 0 || npc.Actor.IsReleased)
+                    continue;
+                if (!npc.Actor.IsDrawn() || npc.Actor.GetAlpha() < 0.99f)
+                    continue;
+                if (npc.CurrentAction.Action is not (ScenarioNpcWaitingAction or ScenarioNpcIdleAction or ScenarioNpcEmoteAction or ScenarioNpcTimelineAction))
+                    continue;
+                var distance = npc.Actor.GetDistanceTo(playerPosition);
+                if (!float.IsFinite(distance) || distance > 4f)
+                    continue;
+                var options = dialogue
+                    .Where(d => d != null && !string.IsNullOrWhiteSpace(d.Question) && !string.IsNullOrWhiteSpace(d.Answer))
+                    .Select(d => new DialogueOption(d.Question, d.Answer))
+                    .ToArray();
+                if (options.Length > 0)
+                    result.Add(new NearbyDialogueNpc(scenario.ScenarioInstance, npc.Id, npc.Name, distance, options));
+            }
+        }
+        return result.OrderBy(n => n.Distance).ToArray();
+    }
+
     public void Unload() {
         if (Orchestrations.Count == 0)
             return;
@@ -375,6 +411,9 @@ public unsafe class ScenarioOrchestrator(
         Unload();
     }
 }
+
+public sealed record DialogueOption(string Question, string Answer);
+public sealed record NearbyDialogueNpc(Guid ScenarioInstance, int ActorId, string Name, float Distance, IReadOnlyList<DialogueOption> Options);
 
 public class Orchestration {
     public required string FilePath { get; set; }

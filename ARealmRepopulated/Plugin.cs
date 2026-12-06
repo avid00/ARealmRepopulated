@@ -60,6 +60,7 @@ public sealed class Plugin : IDalamudPlugin {
             .AddSingleton<DebugOverlay>()
             .AddSingleton<FileDialogManager>()
             .AddSingleton<ChangelogService>()
+            .AddWindow<DialogueWindow>()
             .AddWindow<ConfigWindow>()
             .AddWindow<OnboardingWindow>()
             .AddTransientWindow<ScenarioEditorWindow>()

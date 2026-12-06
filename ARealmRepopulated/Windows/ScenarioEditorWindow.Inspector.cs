@@ -171,8 +171,45 @@ public partial class ScenarioEditorWindow {
                 DrawActorPlacementTab(npc);
         }
 
+        using (var dialogue = ImRaii.TabItem("Dialogue##arrpActorTabDialogue", ImGuiTabItemFlags.NoTooltip)) {
+            if (dialogue.Success)
+                ArrpGuiLayout.TabBody("##arrpActorDialogueBody", () => DrawActorDialogueTab(npc));
+        }
+
         if (npc.CharacterId == null)
             characterEditor.DrawTabs(npc);
+    }
+
+    private static void DrawActorDialogueTab(ScenarioNpcData npc) {
+        ImGui.TextWrapped("Players within 4 yalms can talk to this actor using /arrp talk while the actor is stationary.");
+        if (ImGui.Button("Add dialogue option")) {
+            (npc.Dialogue ??= []).Add(new ScenarioNpcDialogue());
+        }
+
+        if (npc.Dialogue is not { } entries)
+            return;
+
+        int remove = -1;
+        for (int index = 0; index < entries.Count; index++) {
+            var entry = entries[index];
+            if (entry == null)
+                continue;
+            using var id = ImRaii.PushId(index);
+            ImGui.Separator();
+            ImGui.TextUnformatted($"Option {index + 1}");
+            var question = entry.Question ?? "";
+            if (ImGui.InputText("Question", ref question))
+                entry.Question = question;
+            var answer = entry.Answer ?? "";
+            if (ImGui.InputTextMultiline("Answer", ref answer, size: new Vector2(0, 80)))
+                entry.Answer = answer;
+            if (ImGui.Button("Remove option"))
+                remove = index;
+        }
+        if (remove >= 0)
+            entries.RemoveAt(remove);
+        if (entries.Count == 0)
+            npc.Dialogue = null;
     }
 
     private void DrawActorPlacementTab(ScenarioNpcData npc) {
