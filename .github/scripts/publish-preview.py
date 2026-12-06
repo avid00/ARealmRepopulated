@@ -11,7 +11,8 @@ REPO = os.environ["GITHUB_REPOSITORY"]
 BRANCH = "dev-feed"
 DIST = pathlib.Path(os.environ["RUNNER_TEMP"]) / "preview-dist"
 ASSET = "latest.zip"
-MANIFEST = "ARealmRepopulated.json"
+INTERNAL_NAME = "ARealmRepopulatedIshgardPreview"
+MANIFEST = f"{INTERNAL_NAME}.json"
 
 def git(*args, **kwargs):
     return subprocess.run(["git", *args], check=True, text=True, **kwargs)
@@ -22,7 +23,7 @@ if len(packages) != 1:
 package = packages[0]
 with zipfile.ZipFile(package) as archive:
     names = archive.namelist()
-    if "ARealmRepopulated.dll" not in names:
+    if f"{INTERNAL_NAME}.dll" not in names:
         raise SystemExit("The package is missing the root plugin DLL.")
     if MANIFEST in names:
         manifest = json.loads(archive.read(MANIFEST).decode("utf-8-sig"))
@@ -31,7 +32,7 @@ with zipfile.ZipFile(package) as archive:
         if len(candidates) != 1:
             raise SystemExit("Could not find an unambiguous packaged manifest.")
         manifest = json.loads(candidates[0].read_text(encoding="utf-8-sig"))
-assert manifest["InternalName"] == "ARealmRepopulated"
+assert manifest["InternalName"] == INTERNAL_NAME
 version = manifest["AssemblyVersion"]
 assert version.split(".")[-1] == os.environ["GITHUB_RUN_NUMBER"], version
 

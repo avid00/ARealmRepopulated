@@ -27,6 +27,7 @@ jobs:
         }
         Expand-Archive -Force latest.zip "$env:AppData\XIVLauncher\addon\Hooks\dev\"
     - name: Set preview version
+      id: preview
       if: github.event_name == 'push' && github.ref == 'refs/heads/feature/npc-dialogue'
       shell: pwsh
       run: |
@@ -38,6 +39,9 @@ jobs:
         $version = "$base.$env:GITHUB_RUN_NUMBER"
         if ([int]$env:GITHUB_RUN_NUMBER -gt 65534) { throw 'Preview revision exceeds the assembly version range.' }
         $source = $source.Replace($match.Value, "<Version>$version</Version>")
+        $source = $source.Replace('<InternalName>ARealmRepopulated</InternalName>', '<InternalName>ARealmRepopulatedIshgardPreview</InternalName><AssemblyName>ARealmRepopulatedIshgardPreview</AssemblyName><RootNamespace>ARealmRepopulated</RootNamespace>')
+        "package_name=ARealmRepopulatedIshgardPreview" >> $env:GITHUB_OUTPUT
+        "PREVIEW_PACKAGE_NAME=ARealmRepopulatedIshgardPreview" >> $env:GITHUB_ENV
         $source = $source.Replace('<Name>A Realm Repopulated</Name>', '<Name>A Realm Repopulated (Ishgard preview)</Name>')
         $source = $source.Replace('<RepoUrl>https://github.com/NetStyx/ARealmRepopulated/</RepoUrl>', '<RepoUrl>https://github.com/avid00/ARealmRepopulated/tree/feature/npc-dialogue</RepoUrl>')
         $source = $source.Replace('<AcceptsFeedback>true</AcceptsFeedback>', '<AcceptsFeedback>false</AcceptsFeedback>')
@@ -56,7 +60,8 @@ jobs:
         $projectDir = Join-Path (Get-Location).Path 'ARealmRepopulated'
         $changelogDir = Join-Path $projectDir 'Data' 'Changelogs'                
 
-        $assemblyPath = Get-ChildItem -Path $projectDir -Recurse -Filter 'ARealmRepopulated.dll' | Where-Object { $_.FullName -notmatch '\\obj\\' } | Select-Object -First 1
+        $assemblyName = if ($env:PREVIEW_PACKAGE_NAME) { $env:PREVIEW_PACKAGE_NAME } else { 'ARealmRepopulated' }
+        $assemblyPath = Get-ChildItem -Path $projectDir -Recurse -Filter "$assemblyName.dll" | Where-Object { $_.FullName -notmatch '\\obj\\' } | Select-Object -First 1
 
         if (-not $assemblyPath) {
           throw 'Could not find ARealmRepopulated.dll in the build output.'
@@ -71,12 +76,19 @@ jobs:
         }
 
         Write-Host "Changelog found for version $expectedFileName"
+    - name: Locate packaged output
+      id: package
+      shell: pwsh
+      run: |
+        $packages = @(Get-ChildItem -Path 'ARealmRepopulated/bin' -Recurse -Filter 'latest.zip')
+        if ($packages.Count -ne 1) { throw "Expected one packaged latest.zip; found $($packages.Count)." }
+        "path=$($packages[0].Directory.FullName)" >> $env:GITHUB_OUTPUT
     - name: Push Release
       uses: actions/upload-artifact@v6
       with:
         name: dist
         path: |
-          ARealmRepopulated\bin\x64\Release\ARealmRepopulated
+          ${{ steps.package.outputs.path }}
 
   publish-preview:
     if: github.event_name == 'push' && github.ref == 'refs/heads/feature/npc-dialogue' && github.repository == 'avid00/ARealmRepopulated'
