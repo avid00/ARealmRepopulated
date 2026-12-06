@@ -28,10 +28,17 @@ public class ScenarioEorzeaTimeCondition : ScenarioCondition {
 public class ScenarioWeatherCondition : ScenarioCondition {
     public List<byte> WeatherIds { get; set; } = [];
 
+    // Optional fixed time and source zone for a daily weather-dependent schedule.
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TimeOnly? AtTime { get; set; }
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public uint WeatherTerritory { get; set; }
+
     [JsonIgnore]
     public override bool IsConfigured => WeatherIds.Count > 0;
 
-    public override string ToString() => $"Weather [{string.Join(",", WeatherIds)}]";
+    public override string ToString() => $"Weather [{string.Join(",", WeatherIds)}]" + (AtTime is { } at ? $" at {at:HH:mm} ET in territory {WeatherTerritory}" : "");
 }
 
 public class ScenarioChanceCondition : ScenarioCondition {

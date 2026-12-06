@@ -88,6 +88,28 @@ public class ScenarioConditionTests {
     }
 
     [Fact]
+    public void FixedWeather_UsesDepartureWeatherAcrossZonesAndLaterWeatherChanges() {
+        var condition = new ScenarioWeatherCondition { WeatherIds = [1], AtTime = new(13, 0), WeatherTerritory = 419 };
+        var snapshot = new IngameConditionSnapshot(new(18, 0), 7, (territory, at) =>
+            territory == 419 && at == new TimeOnly(13, 0) ? (byte)1 : null);
+
+        Evaluate(snapshot, condition).ShouldBeTrue();
+        Evaluate(snapshot with { Weather = 4 }, condition).ShouldBeTrue();
+        Evaluate(snapshot with { WeatherAt = (_, _) => 4 }, condition).ShouldBeFalse();
+        Evaluate(snapshot with { WeatherAt = null }, condition).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void FixedWeather_ResetsAtTheNextDailyAnchor() {
+        const long day = 100000 * 86400L;
+        TimeOnly departure = new(13, 0);
+        var afternoonTarget = EorzeaTimeHelper.GetWeatherTargetAt(day + 13 * 3600, departure);
+        EorzeaTimeHelper.GetWeatherTargetAt(day + 18 * 3600, departure).ShouldBe(afternoonTarget);
+        EorzeaTimeHelper.GetWeatherTargetAt(day + 86400 + 12 * 3600, departure).ShouldBe(afternoonTarget);
+        EorzeaTimeHelper.GetWeatherTargetAt(day + 86400 + 13 * 3600, departure).ShouldNotBe(afternoonTarget);
+    }
+
+    [Fact]
     public void AreMet_WithSeveralConditions_RequiresAllOfThem() {
         var time = new ScenarioEorzeaTimeCondition { Start = new(18, 0), End = new(6, 0) };
         var weather = new ScenarioWeatherCondition { WeatherIds = [1] };

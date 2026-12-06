@@ -152,7 +152,23 @@ public partial class ScenarioEditorWindow {
         => $"{time.Hour:00}:{time.Minute:00}";
 
     private void DrawWeatherCondition(ScenarioWeatherCondition condition) {
-        var weathers = territoryData.GetWeathersForTerritory(ScenarioObject.Location.Territory);
+        var fixedTime = condition.AtTime.HasValue;
+        if (ImGui.Checkbox("Use weather at a fixed Eorzea time", ref fixedTime)) {
+            condition.AtTime = fixedTime ? new TimeOnly(13, 0) : null;
+            condition.WeatherTerritory = fixedTime ? ScenarioObject.Location.Territory : 0;
+        }
+        if (condition.AtTime is { } at) {
+            ImGui.TextWrapped("Uses the natural weather at the most recent occurrence of this time, even after weather changes.");
+            using (ImRaii.PushId("weatherTime")) {
+                DrawTimeOfDayInput(at, value => condition.AtTime = value);
+            }
+            var sourceTerritory = (int)condition.WeatherTerritory;
+            if (ImGui.InputInt("Weather source territory ID", ref sourceTerritory))
+                condition.WeatherTerritory = (uint)Math.Clamp(sourceTerritory, 0, ushort.MaxValue);
+            ImGui.TextUnformatted(territoryData.GetPlaceName(condition.WeatherTerritory));
+        }
+
+        var weathers = territoryData.GetWeathersForTerritory(condition.AtTime.HasValue ? condition.WeatherTerritory : ScenarioObject.Location.Territory);
 
         using (var list = ImRaii.Child("##arrpConditionWeatherList", new Vector2(0, ImGui.GetFrameHeightWithSpacing() * WeatherPickerRows), true)) {
             if (list.Success) {
@@ -249,6 +265,8 @@ public partial class ScenarioEditorWindow {
             .Where(w => w != null)
             .Select(w => w!.Value.Name.ToString()));
 
+        if (condition.AtTime is { } at)
+            weathers += $" at {FormatTimeOfDay(at)} ET ({territoryData.GetPlaceName(condition.WeatherTerritory)})";
         return condition.Negate ? loc["ScenarioEditor_Conditions_CWeather_SummaryNegated", weathers] : weathers;
     }
 }

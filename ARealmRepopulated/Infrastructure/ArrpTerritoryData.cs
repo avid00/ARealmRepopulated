@@ -1,3 +1,4 @@
+using ARealmRepopulated.Core.Services.Scenarios.Conditions;
 using Dalamud.Plugin.Services;
 using Lumina.Excel;
 using Lumina.Excel.Sheets;
@@ -36,6 +37,31 @@ public class ArrpTerritoryData(IDataManager dataManager) {
             .ToList();
 
         return weathers.Count > 0 ? weathers : GetNamedWeathers();
+    }
+
+    /// <summary>
+    /// Natural weather in the most recent occurrence of the requested Eorzean time.
+    /// Does not use client-side visual weather overrides.
+    /// </summary>
+    public byte? GetWeatherAt(uint territoryTypeId, long eorzeaSeconds, TimeOnly at) {
+        if (eorzeaSeconds < 0)
+            return null;
+        var weatherRate = _territoryTypeSheet.GetRowOrDefault(territoryTypeId)?.WeatherRate.ValueNullable;
+        if (weatherRate is not { } table)
+            return null;
+
+        if (EorzeaTimeHelper.GetWeatherTargetAt(eorzeaSeconds, at) is not { } target)
+            return null;
+
+        uint cumulative = 0;
+        for (var i = 0; i < 8; i++) {
+            cumulative += (uint)table.Rate[i];
+            if (target < cumulative) {
+                var id = table.Weather[i].RowId;
+                return id > 0 && id <= byte.MaxValue ? (byte)id : null;
+            }
+        }
+        return null;
     }
 
     private List<Weather> GetNamedWeathers()
